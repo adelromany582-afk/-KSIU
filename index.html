@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سكس KSIU </title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #0a192f;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* الهيدر والثلاث نقاط */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: #112240;
+            border-bottom: 2px solid #64ffda;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 40px; font-weight: 900; color: #64ffda; }
+        
+        .menu-icon {
+            font-size: 30px;
+            cursor: pointer;
+            color: #64ffda;
+            transition: 0.3s;
+        }
+
+        /* القائمة الجانبية */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px; /* مستخبية على الشمال */
+            width: 280px;
+            height: 100%;
+            background: #112240;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+            transition: 0.4s;
+            z-index: 2000;
+            padding-top: 60px;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar a, .sidebar div {
+            display: block;
+            padding: 15px 25px;
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #233554;
+        }
+        .sidebar a:hover, .sidebar div:hover { background: #1d3557; color: #64ffda; }
+
+        /* قفل القائمة */
+        .close-btn { position: absolute; top: 10px; right: 20px; font-size: 30px; cursor: pointer; }
+
+        /* نافذة إضافة الفيديو (Modal) */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #112240;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            border: 2px solid #64ffda;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: none;
+        }
+        .add-confirm-btn {
+            background: #64ffda;
+            color: #0a192f;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* شبكة الفيديوهات وصفحة العرض */
+        .page { display: none; padding: 20px; animation: fadeIn 0.5s ease; }
+        .show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+        .video-card {
+            background: #112240; border-radius: 15px; overflow: hidden;
+            cursor: pointer; border: 1px solid #233554; transition: 0.3s;
+        }
+        .video-card:hover { transform: translateY(-5px); border-color: #64ffda; }
+        .video-card video { width: 100%; height: 160px; object-fit: cover; background: #000; pointer-events: none; }
+        .video-card h3 { padding: 15px; text-align: center; font-size: 18px; }
+
+        .watch-container { max-width: 1000px; margin: 0 auto; text-align: center; }
+        .main-video { width: 100%; border-radius: 15px; background: black; box-shadow: 0 0 30px #000; }
+        #display-title { margin: 20px 0; font-size: 30px; }
+        .back-btn { background: #64ffda; color: #0a192f; padding: 10px 20px; border-radius: 20px; cursor: pointer; display: inline-block; margin-bottom: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <header>
+        <div class="menu-icon" onclick="toggleSidebar()">☰</div>
+        <h1 class="logo">سكس KSIU </h1>
+        <div style="width: 30px;"></div> <!-- توازن التصميم -->
+    </header>
+
+    <!-- القائمة الجانبية -->
+    <div id="mySidebar" class="sidebar">
+        <div class="close-btn" onclick="toggleSidebar()">×</div>
+        <div onclick="showHome()">🏠 الصفحة الرئيسية</div>
+        <div onclick="openModal()">➕ إضافة فيديو جديد</div>
+    </div>
+
+    <!-- نافذة الإضافة (المخفية) -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color:#64ffda">إضافة فيديو</h2>
+            <input type="text" id="vTitle" placeholder="عنوان الفيديو">
+            <input type="file" id="vFile" accept="video/*">
+            <button class="add-confirm-btn" onclick="addNewVideo()">حفظ الفيديو</button>
+            <p style="margin-top:15px; cursor:pointer;" onclick="closeModal()">إلغاء</p>
+        </div>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <div id="home-page" class="page show">
+        <div class="video-grid" id="mainGrid">
+            <!-- فيديوهاتك الأساسية حطها هنا -->
+            <div class="video-card" onclick="playVideo('video1.mp4', 'سكس احمد سمير الخول')">
+                <video src="video1.mp4"></video>
+                <h3>سكس احمد سمير الخول  </h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة العرض -->
+    <div id="watch-page" class="page">
+        <div class="watch-container">
+            <div class="back-btn" onclick="showHome()">🔙 رجوع</div>
+            <h1 id="display-title">اسم الفيديو</h1>
+            <video id="main-player" class="main-video" controls autoplay></video>
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('mySidebar');
+        const modal = document.getElementById('uploadModal');
+        const homePage = document.getElementById('home-page');
+        const watchPage = document.getElementById('watch-page');
+        const mainPlayer = document.getElementById('main-player');
+        const displayTitle = document.getElementById('display-title');
+        const mainGrid = document.getElementById('mainGrid');
+
+        function toggleSidebar() { sidebar.classList.toggle('active'); }
+
+        function openModal() {
+            modal.style.display = 'flex';
+            toggleSidebar(); // قفل المنيو بعد ما نفتح النافذة
+        }
+
+        function closeModal() { modal.style.display = 'none'; }
+
+        function showHome() {
+            watchPage.classList.remove('show');
+            homePage.classList.add('show');
+            mainPlayer.pause();
+            if(sidebar.classList.contains('active')) toggleSidebar();
+        }
+
+        function playVideo(url, title) {
+            homePage.classList.remove('show');
+            watchPage.classList.add('show');
+            mainPlayer.src = url;
+            displayTitle.innerText = title;
+            window.scrollTo(0,0);
+        }
+
+        function addNewVideo() {
+            const title = document.getElementById('vTitle').value;
+            const file = document.getElementById('vFile').files[0];
+
+            if(!title || !file) { alert("اكمل البيانات يا حب"); return; }
+
+            const url = URL.createObjectURL(file);
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.onclick = () => playVideo(url, title);
+            card.innerHTML = `<video src="${url}"></video><h3>${title}</h3>`;
+            
+            mainGrid.appendChild(card);
+            closeModal();
+            document.getElementById('vTitle').value = "";
+            document.getElementById('vFile').value = "";
+        }
+    </script>
+</body>
+</html>
